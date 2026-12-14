@@ -16,7 +16,7 @@ nvim-in-the-loop is a human-in-the-loop research tool for AI-optimized Vim keybi
 1. Lua plugin captures keystrokes → buffered events → JSONL log file (`~/.local/share/nvim/ai_keymap/keystrokes.jsonl`)
 2. CLI reads JSONL → finds frequent sequences (sliding window algorithm in `analyzer.ts`)
 3. CLI scans dotfiles → extracts existing keymaps to avoid conflicts (`keymaps.ts`)
-4. CLI sends sequences + existing keymaps → GPT-5 → JSON suggestions (`ai.ts`)
+4. CLI sends sequences + existing keymaps → OpenAI model → JSON suggestions (`ai.ts`)
 5. Results displayed in floating window (Lua `visualizer.lua`) or CLI output
 
 ### Key Components
@@ -97,7 +97,7 @@ require("ai_keymap").setup({
 })
 ```
 
-## Important Implementation Details
+## Implementation Details
 
 ### Keystroke Log Format (JSONL)
 Each line is a JSON object:
@@ -154,16 +154,12 @@ Uses `gunshi` library with kebab-case flags:
 
 ## Testing Notes
 
-- No test files exist in repo yet (only node_modules tests detected)
-- When adding tests, place in `tests/` directory (already in tsconfig include)
-- Use Bun's built-in test runner (`bun test`)
+Tests live in `tests/` and run with Bun's built-in test runner (`bun test`).
 
 ## Common Patterns
 
 ### Adding a New CLI Flag
-1. Add to `args` object in `cli.ts` command definition
-2. Extract from `ctx.values` in `run` function
-3. Pass to relevant function (analyzer, AI, output)
+Define it in the `args` object in `cli.ts` and read it from `ctx.values` in `run`.
 
 ### Modifying Sequence Detection Logic
 Edit `analyzer.ts:findFrequentSequences`. Key tuning parameters:
